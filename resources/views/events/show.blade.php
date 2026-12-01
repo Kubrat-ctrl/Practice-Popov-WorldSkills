@@ -35,7 +35,7 @@
     <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center">
         <h2 class="h4">Sessions</h2>
         <div class="btn-toolbar mb-2 mb-md-0"><div class="btn-group mr-2">
-            <a href="#" class="btn btn-sm btn-outline-secondary">Create new session</a>
+            <a href="{{ route('sessions.create', $event->id) }}" class="btn btn-sm btn-outline-secondary">Create new session</a>
         </div></div>
     </div>
 </div>
@@ -47,7 +47,7 @@
             <tr>
                 <td class="text-nowrap">{{ $s->start->format('H:i') }} - {{ $s->end->format('H:i') }}</td>
                 <td>{{ ucfirst($s->type) }}</td>
-                <td><a href="#">{{ $s->title }}</a></td>
+                <td><a href="{{ route('sessions.edit', [$event->id, $s->id]) }}">{{ $s->title }}</a></td>
                 <td class="text-nowrap">{{ $s->speaker }}</td>
                 <td class="text-nowrap">{{ $s->place }}</td>
             </tr>
@@ -60,7 +60,7 @@
     <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center">
         <h2 class="h4">Channels</h2>
         <div class="btn-toolbar mb-2 mb-md-0"><div class="btn-group mr-2">
-            <a href="#" class="btn btn-sm btn-outline-secondary">Create new channel</a>
+            <a href="{{ route('channels.create', $event->id) }}" class="btn btn-sm btn-outline-secondary">Create new channel</a>
         </div></div>
     </div>
 </div>
@@ -79,7 +79,7 @@
     <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center">
         <h2 class="h4">Rooms</h2>
         <div class="btn-toolbar mb-2 mb-md-0"><div class="btn-group mr-2">
-            <a href="#" class="btn btn-sm btn-outline-secondary">Create new room</a>
+            <a href="{{ route('rooms.create', $event->id) }}" class="btn btn-sm btn-outline-secondary">Create new room</a>
         </div></div>
     </div>
 </div>

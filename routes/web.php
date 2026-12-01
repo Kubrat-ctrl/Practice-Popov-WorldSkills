@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\Admin\{AuthController, EventController, TicketController};
+use App\Http\Controllers\Admin\{AuthController, ChannelController, EventController, RoomController, SessionController, TicketController};
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -17,4 +17,15 @@ Route::middleware(['auth:organizer', 'nocache'])->group(function () {
 
     Route::get('/events/{event}/tickets/create', [TicketController::class, 'create'])->whereNumber('event')->name('tickets.create');
     Route::post('/events/{event}/tickets', [TicketController::class, 'store'])->whereNumber('event')->name('tickets.store');
+
+    Route::get('/events/{event}/channels/create', [ChannelController::class, 'create'])->whereNumber('event')->name('channels.create');
+    Route::post('/events/{event}/channels', [ChannelController::class, 'store'])->whereNumber('event')->name('channels.store');
+
+    Route::get('/events/{event}/rooms/create', [RoomController::class, 'create'])->whereNumber('event')->name('rooms.create');
+    Route::post('/events/{event}/rooms', [RoomController::class, 'store'])->whereNumber('event')->name('rooms.store');
+
+    Route::get('/events/{event}/sessions/create', [SessionController::class, 'create'])->whereNumber('event')->name('sessions.create');
+    Route::post('/events/{event}/sessions', [SessionController::class, 'store'])->whereNumber('event')->name('sessions.store');
+    Route::get('/events/{event}/sessions/{session}/edit', [SessionController::class, 'edit'])->whereNumber(['event', 'session'])->name('sessions.edit');
+    Route::put('/events/{event}/sessions/{session}', [SessionController::class, 'update'])->whereNumber(['event', 'session'])->name('sessions.update');
 });
