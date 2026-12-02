@@ -7,4 +7,7 @@ class Registration extends Model
 {
     public $timestamps = false;
     protected $guarded = [];
+
+    public function ticket() { return $this->belongsTo(Ticket::class); }
+    public function attendee() { return $this->belongsTo(Attendee::class); }
 }
