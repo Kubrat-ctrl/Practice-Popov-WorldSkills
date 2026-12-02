@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\Admin\{AuthController, ChannelController, EventController, RoomController, SessionController, TicketController};
+use App\Http\Controllers\Admin\{AuthController, ChannelController, EventController, ReportController, RoomController, SessionController, TicketController};
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -28,4 +28,6 @@ Route::middleware(['auth:organizer', 'nocache'])->group(function () {
     Route::post('/events/{event}/sessions', [SessionController::class, 'store'])->whereNumber('event')->name('sessions.store');
     Route::get('/events/{event}/sessions/{session}/edit', [SessionController::class, 'edit'])->whereNumber(['event', 'session'])->name('sessions.edit');
     Route::put('/events/{event}/sessions/{session}', [SessionController::class, 'update'])->whereNumber(['event', 'session'])->name('sessions.update');
+
+    Route::get('/events/{event}/reports/capacity', [ReportController::class, 'capacity'])->whereNumber('event')->name('reports.capacity');
 });
