@@ -2,37 +2,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\OrganizerEventRequest;
 use App\Models\Event;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class EventController extends Controller
 {
     private function oid() { return Auth::guard('organizer')->id(); }
 
-    // tenant isolation: only events of the logged-in organizer, otherwise 404
     private function mine($id)
     {
         return Event::where('organizer_id', $this->oid())->findOrFail($id);
-    }
-
-    private function validated(Request $r, $ignoreId = null)
-    {
-        return Validator::make($r->all(), [
-            'name' => 'required|max:45',
-            'slug' => ['required', 'max:45', 'regex:/^[a-z0-9-]+$/',
-                Rule::unique('events', 'slug')->where('organizer_id', $this->oid())->ignore($ignoreId)],
-            'date' => 'required|date_format:Y-m-d',
-        ], [
-            'name.required' => 'Name is required.',
-            'slug.required' => "Slug must not be empty and only contain a-z, 0-9 and '-'",
-            'slug.regex' => "Slug must not be empty and only contain a-z, 0-9 and '-'",
-            'slug.unique' => 'Slug is already used',
-            'date.required' => 'Date is required.',
-            'date.date_format' => 'Date must be in format yyyy-mm-dd.',
-        ])->validate();
     }
 
     public function index()
@@ -44,10 +25,9 @@ class EventController extends Controller
 
     public function create() { return view('events.create'); }
 
-    public function store(Request $r)
+    public function store(OrganizerEventRequest $r)
     {
-        $data = $this->validated($r);
-        $event = Event::create($data + ['organizer_id' => $this->oid()]);
+        $event = Event::create($r->validated() + ['organizer_id' => $this->oid()]);
         return redirect()->route('events.show', $event->id)->with('success', 'Event successfully created');
     }
 
@@ -75,10 +55,36 @@ class EventController extends Controller
         return view('events.edit', ['event' => $this->mine($id)]);
     }
 
-    public function update(Request $r, $id)
+    public function update(OrganizerEventRequest $r, $id)
     {
         $event = $this->mine($id);
-        $event->update($this->validated($r, $event->id));
+        $event->update($r->validated());
         return redirect()->route('events.show', $event->id)->with('success', 'Event successfully updated');
+    }
+
+    public function destroy($id)
+    {
+        $event = $this->mine($id);
+
+        DB::transaction(function () use ($event) {
+            $ticketIds  = DB::table('event_tickets')->where('event_id', $event->id)->pluck('id');
+            $regIds     = DB::table('registrations')->whereIn('ticket_id', $ticketIds)->pluck('id');
+            $channelIds = DB::table('channels')->where('event_id', $event->id)->pluck('id');
+            $roomIds    = DB::table('rooms')->whereIn('channel_id', $channelIds)->pluck('id');
+            $sessionIds = DB::table('sessions')->whereIn('room_id', $roomIds)->pluck('id');
+
+            DB::table('session_registrations')
+                ->whereIn('registration_id', $regIds)
+                ->orWhereIn('session_id', $sessionIds)
+                ->delete();
+            DB::table('registrations')->whereIn('id', $regIds)->delete();
+            DB::table('sessions')->whereIn('id', $sessionIds)->delete();
+            DB::table('rooms')->whereIn('id', $roomIds)->delete();
+            DB::table('channels')->whereIn('id', $channelIds)->delete();
+            DB::table('event_tickets')->whereIn('id', $ticketIds)->delete();
+            $event->delete();
+        });
+
+        return redirect()->route('events.index')->with('success', 'Event successfully deleted');
     }
 }

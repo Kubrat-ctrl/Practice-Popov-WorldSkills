@@ -14,9 +14,11 @@ Route::middleware(['auth:organizer', 'nocache'])->group(function () {
     Route::get('/events/{event}', [EventController::class, 'show'])->whereNumber('event')->name('events.show');
     Route::get('/events/{event}/edit', [EventController::class, 'edit'])->whereNumber('event')->name('events.edit');
     Route::put('/events/{event}', [EventController::class, 'update'])->whereNumber('event')->name('events.update');
+    Route::delete('/events/{event}', [EventController::class, 'destroy'])->whereNumber('event')->name('events.destroy');
 
     Route::get('/events/{event}/tickets/create', [TicketController::class, 'create'])->whereNumber('event')->name('tickets.create');
     Route::post('/events/{event}/tickets', [TicketController::class, 'store'])->whereNumber('event')->name('tickets.store');
+    Route::delete('/events/{event}/tickets/{ticket}', [TicketController::class, 'destroy'])->whereNumber(['event', 'ticket'])->name('tickets.destroy');
 
     Route::get('/events/{event}/channels/create', [ChannelController::class, 'create'])->whereNumber('event')->name('channels.create');
     Route::post('/events/{event}/channels', [ChannelController::class, 'store'])->whereNumber('event')->name('channels.store');

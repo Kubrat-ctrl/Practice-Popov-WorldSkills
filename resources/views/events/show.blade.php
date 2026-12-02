@@ -4,9 +4,17 @@
 <div class="border-bottom mb-3 pt-3 pb-2 event-title">
     <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center">
         <h1 class="h2">{{ $event->name }}</h1>
-        <div class="btn-toolbar mb-2 mb-md-0"><div class="btn-group mr-2">
-            <a href="{{ route('events.edit', $event->id) }}" class="btn btn-sm btn-outline-secondary">Edit event</a>
-        </div></div>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group mr-2">
+                <a href="{{ route('events.edit', $event->id) }}" class="btn btn-sm btn-outline-secondary">Edit event</a>
+            </div>
+            <form method="POST" action="{{ route('events.destroy', $event->id) }}"
+                  onsubmit="return confirm('Delete event «{{ $event->name }}» with all its tickets, sessions and registrations?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete event</button>
+            </form>
+        </div>
     </div>
     <span class="h6">{{ $event->date->format('F j, Y') }}</span>
 </div>
@@ -26,6 +34,12 @@
             <h5 class="card-title">{{ $ticket->name }}</h5>
             <p class="card-text">{{ $ticket->cost_label }}</p>
             <p class="card-text">{!! $ticket->description ? e($ticket->description) : '&nbsp;' !!}</p>
+            <form method="POST" action="{{ route('tickets.destroy', [$event->id, $ticket->id]) }}"
+                  onsubmit="return confirm('Delete ticket «{{ $ticket->name }}»?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
         </div></div>
     </div>
 @endforeach

@@ -1,16 +1,20 @@
 <?php
 
-use App\Http\Controllers\Api\ApiController;
+use App\Http\Controllers\Api\ApiAuthController;
+use App\Http\Controllers\Api\ApiEventController;
+use App\Http\Controllers\Api\ApiRegistrationController;
+use App\Http\Controllers\Api\ApiTicketController;
 use Illuminate\Support\Facades\Route;
 
-// the "api" prefix is added automatically by Laravel -> /api/v1/...
 Route::prefix('v1')->group(function () {
-    Route::get('/events', [ApiController::class, 'events']);
-    Route::get('/organizers/{organizer}/events/{event}', [ApiController::class, 'event']);
+    Route::get('/events', [ApiEventController::class, 'events']);
+    Route::get('/organizers/{organizer}/events/{event}', [ApiEventController::class, 'event']);
 
-    Route::post('/login', [ApiController::class, 'login']);
-    Route::post('/logout', [ApiController::class, 'logout']);
+    Route::post('/login', [ApiAuthController::class, 'login']);
+    Route::post('/logout', [ApiAuthController::class, 'logout']);
 
-    Route::post('/organizers/{organizer}/events/{event}/registration', [ApiController::class, 'register']);
-    Route::get('/registrations', [ApiController::class, 'registrations']);
+    Route::post('/organizers/{organizer}/events/{event}/registration', [ApiRegistrationController::class, 'register']);
+    Route::get('/registrations', [ApiRegistrationController::class, 'registrations']);
+
+    Route::delete('/organizers/{organizer}/events/{event}/tickets/{ticket}', [ApiTicketController::class, 'destroy']);
 });
